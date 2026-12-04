@@ -154,17 +154,17 @@ main(int argc, char* argv[])
   routerApp.SetPrefix(Prefix);
 
   // Custom App for ServiceDiscovery
-  ndn::AppHelper forwarderSDApp("DagForwarderSDApp");
-  forwarderSDApp.SetPrefix(Prefix);
+  ndn::AppHelper serviceDiscoveryApp("FosterServiceDiscoveryApp");
+  serviceDiscoveryApp.SetPrefix(Prefix);
 
 
   // Now install the service app AND the service discovery app (each service needs SD)
   // and register all service prefix names to their locations using the global routing helper
   sensorApp.SetAttribute("Service", StringValue("sensor"));
-  forwarderSDApp.SetAttribute("Service", StringValue("sensor"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("sensor"));
 
   sensorApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/sensor", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/sensor", router3);
 
@@ -172,10 +172,10 @@ main(int argc, char* argv[])
 
 
   routerApp.SetAttribute("Service", StringValue("service1"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service1"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service1"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service1", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service1", router3);
 
@@ -183,10 +183,10 @@ main(int argc, char* argv[])
 
 
   routerApp.SetAttribute("Service", StringValue("service2"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service2"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service2"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service2", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service2", router3);
 
@@ -194,10 +194,10 @@ main(int argc, char* argv[])
 
 
   routerApp.SetAttribute("Service", StringValue("service3"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service3"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service3"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service3", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service3", router3);
 
@@ -205,10 +205,10 @@ main(int argc, char* argv[])
 
   
   routerApp.SetAttribute("Service", StringValue("service4"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service4"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service4"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service4", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service4", router3);
 
@@ -216,10 +216,10 @@ main(int argc, char* argv[])
 
   
   routerApp.SetAttribute("Service", StringValue("service5"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service5"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service5"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service5", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service5", router3);
 
@@ -227,19 +227,19 @@ main(int argc, char* argv[])
 
 
   routerApp.SetAttribute("Service", StringValue("service6"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service6"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service6"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service6", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service6", router3);
 
 
   routerApp.SetAttribute("Service", StringValue("service7"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service7"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service7"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service7", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service7", router3);
 
@@ -247,10 +247,10 @@ main(int argc, char* argv[])
 
 
   routerApp.SetAttribute("Service", StringValue("service8"));
-  forwarderSDApp.SetAttribute("Service", StringValue("service8"));
+  serviceDiscoveryApp.SetAttribute("Service", StringValue("service8"));
 
   routerApp.Install(router3).Start(Seconds(0));
-  forwarderSDApp.Install(router3).Start(Seconds(0));
+  serviceDiscoveryApp.Install(router3).Start(Seconds(0));
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/service8", router3);
   ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery/service8", router3);
 

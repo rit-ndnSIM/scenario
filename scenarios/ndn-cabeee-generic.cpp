@@ -276,7 +276,7 @@ main(int argc, char* argv[])
         }
 
         ndn::AppHelper appHelper("DagForwarderApp");
-        ndn::AppHelper serviceDiscoveryApp("DagServiceDiscoveryApp");
+        ndn::AppHelper serviceDiscoveryApp("FosterServiceDiscoveryApp");
 
         if (type == "producer") {
             if (overrideFreshness > 0)
@@ -293,7 +293,7 @@ main(int argc, char* argv[])
             appHelper.SetAttribute("minFreshness_ms", UintegerValue(producerFreshnessMSmin));
             appHelper.SetAttribute("maxFreshness_ms", UintegerValue(producerFreshnessMSmax));
             if (serviceDiscoveryFlag > 0) {
-                serviceDiscoveryApp = ndn::AppHelper("DagServiceDiscoveryApp");
+                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
                 serviceDiscoveryApp.SetPrefix(Prefix);
                 if (serviceDiscoveryFlag == 1) {
                     serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));
@@ -322,7 +322,7 @@ main(int argc, char* argv[])
             if (Prefix == "nesco" || Prefix == "nescoSCOPT" ||
                 Prefix == "icnfc" || Prefix == "ndnfcp" || Prefix == "or3"){
                 appHelper = ndn::AppHelper("DagForwarderApp");
-                serviceDiscoveryApp = ndn::AppHelper("DagServiceDiscoveryApp");
+                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
             }
             if (Prefix == "orchA") {
                 appHelper = ndn::AppHelper("DagServiceA_App");
@@ -332,7 +332,7 @@ main(int argc, char* argv[])
             }
             appHelper.SetAttribute("Makespan", UintegerValue(makespanNS));
             if (serviceDiscoveryFlag > 0) {
-                serviceDiscoveryApp = ndn::AppHelper("DagServiceDiscoveryApp");
+                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
                 serviceDiscoveryApp.SetPrefix(Prefix);
                 if (serviceDiscoveryFlag == 1) {
                     serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));

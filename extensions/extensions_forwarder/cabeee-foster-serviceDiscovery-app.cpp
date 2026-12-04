@@ -17,9 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-serviceDiscovery-app.cpp
+// cabeee-foster-serviceDiscovery-app.cpp
 
-#include "cabeee-dag-serviceDiscovery-app.hpp"
+#include "cabeee-foster-serviceDiscovery-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"
@@ -46,38 +46,38 @@ using json = nlohmann::json;
 
 #include "ns3/uinteger.h"
 
-NS_LOG_COMPONENT_DEFINE("DagServiceDiscoveryApp");
+NS_LOG_COMPONENT_DEFINE("FosterServiceDiscoveryApp");
 
 namespace ns3 {
 
-NS_OBJECT_ENSURE_REGISTERED(DagServiceDiscoveryApp);
+NS_OBJECT_ENSURE_REGISTERED(FosterServiceDiscoveryApp);
 
 // register NS-3 type
 TypeId
-DagServiceDiscoveryApp::GetTypeId()
+FosterServiceDiscoveryApp::GetTypeId()
 {
-  static TypeId tid = TypeId("DagServiceDiscoveryApp")
+  static TypeId tid = TypeId("FosterServiceDiscoveryApp")
     .SetParent<ndn::App>()
-    .AddConstructor<DagServiceDiscoveryApp>()
+    .AddConstructor<FosterServiceDiscoveryApp>()
     .AddAttribute("Prefix", "Requested prefix", StringValue("/dumb-interest"),
-                    ndn::MakeNameAccessor(&DagServiceDiscoveryApp::m_prefix), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&FosterServiceDiscoveryApp::m_prefix), ndn::MakeNameChecker())
     .AddAttribute("SDName", "Requested service discovery type", StringValue("/dumb-SDName"),
-                    ndn::MakeNameAccessor(&DagServiceDiscoveryApp::m_SDName), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&FosterServiceDiscoveryApp::m_SDName), ndn::MakeNameChecker())
     .AddAttribute("Service", "Requested service", StringValue("dumb-service"),
-                    ndn::MakeNameAccessor(&DagServiceDiscoveryApp::m_service), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&FosterServiceDiscoveryApp::m_service), ndn::MakeNameChecker())
     .AddAttribute("Makespan", "Requested service makespan", UintegerValue(0),
-                    MakeUintegerAccessor(&DagServiceDiscoveryApp::m_makespan), MakeUintegerChecker<uint64_t>());
+                    MakeUintegerAccessor(&FosterServiceDiscoveryApp::m_makespan), MakeUintegerChecker<uint64_t>());
   return tid;
 }
 
-DagServiceDiscoveryApp::DagServiceDiscoveryApp()
+FosterServiceDiscoveryApp::FosterServiceDiscoveryApp()
   : m_isRunning(false)
 {
 }
 
 // Processing upon start of the application
 void
-DagServiceDiscoveryApp::StartApplication()
+FosterServiceDiscoveryApp::StartApplication()
 {
   // initialize ndn::App
   ndn::App::StartApplication();
@@ -102,8 +102,8 @@ DagServiceDiscoveryApp::StartApplication()
 
   //ndn::FibHelper::AddRoute(GetNode(), "/PREFIX/shortcutOPT", m_face, 0);
   //NS_LOG_DEBUG("   cabeee application CABEEEshortcutOPT" << m_service << " is showing faceID: " << m_face->getId());
-  //ndn::Face::setInterestFilter("/PREFIX/shortcutOPT", std::bind(&DagServiceDiscoveryApp::OnInterest, this, _2));
-  //m_face->setInterestFilter("/PREFIX/shortcutOPT", &DagServiceDiscoveryApp::OnInterest);
+  //ndn::Face::setInterestFilter("/PREFIX/shortcutOPT", std::bind(&FosterServiceDiscoveryApp::OnInterest, this, _2));
+  //m_face->setInterestFilter("/PREFIX/shortcutOPT", &FosterServiceDiscoveryApp::OnInterest);
 
   m_nameUri = m_service.ndn::Name::toUri();
 
@@ -114,7 +114,7 @@ DagServiceDiscoveryApp::StartApplication()
 
 // Processing when application is stopped
 void
-DagServiceDiscoveryApp::StopApplication()
+FosterServiceDiscoveryApp::StopApplication()
 {
   m_isRunning = false;
   // cleanup ndn::App
@@ -126,7 +126,7 @@ DagServiceDiscoveryApp::StopApplication()
 
 
 json
-DagServiceDiscoveryApp::PruneDagWorkflow(const std::string& interestName, json dagObject)
+FosterServiceDiscoveryApp::PruneDagWorkflow(const std::string& interestName, json dagObject)
 {
   // dagObject arrives (and leaves) as a json object. It used to be passed as a serialized string, which
   // forced a dump() in the caller, a parse() here, a dump() here, and a parse() again in the caller -
@@ -247,7 +247,7 @@ DagServiceDiscoveryApp::PruneDagWorkflow(const std::string& interestName, json d
 
 
 std::string
-DagServiceDiscoveryApp::SendInterest(const std::string& interestName, std::string dagString)
+FosterServiceDiscoveryApp::SendInterest(const std::string& interestName, std::string dagString)
 {
   std::string returnString = "";
   if (!m_isRunning)
@@ -299,7 +299,7 @@ DagServiceDiscoveryApp::SendInterest(const std::string& interestName, std::strin
 
 // Callback that will be called when Interest arrives
 void
-DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest)
+FosterServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest)
 {
   ndn::App::OnInterest(interest);
 
@@ -329,9 +329,9 @@ DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest
         {
           has_inputs = true;
           //NS_LOG_DEBUG("ServiceDiscoveryAPP - generating schedulerReleaseFromApp message for " << m_prefixUri + "/serviceDiscovery" + inputIterator.key() << std::endl);
-          //DagServiceDiscoveryApp::SendInterest(m_prefixUri + "/schedulerRelease", m_prefixUri + "/serviceDiscovery" + inputIterator.key());
+          //FosterServiceDiscoveryApp::SendInterest(m_prefixUri + "/schedulerRelease", m_prefixUri + "/serviceDiscovery" + inputIterator.key());
           NS_LOG_DEBUG("ServiceDiscoveryAPP - generating schedulerReleaseFromApp message for " << m_prefixUri + m_SDNameUri + inputIterator.key() << std::endl);
-          DagServiceDiscoveryApp::SendInterest(m_prefixUri + "/schedulerRelease", m_prefixUri + m_SDNameUri + inputIterator.key());
+          FosterServiceDiscoveryApp::SendInterest(m_prefixUri + "/schedulerRelease", m_prefixUri + m_SDNameUri + inputIterator.key());
         }
       }
     }
@@ -446,8 +446,8 @@ DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest
             // generate the interest for this input, sendInterest will prune the DAG and set the head properly
             std::string dagString = dagObject.dump();
             //NS_LOG_DEBUG("\n\nshortcutOPT: Generating interest for " << serviceInput.key() << '\n');
-            //DagServiceDiscoveryApp::SendInterest(m_prefixUri + "/serviceDiscovery" + serviceInput.key(), dagString);
-            DagServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + serviceInput.key(), dagString);
+            //FosterServiceDiscoveryApp::SendInterest(m_prefixUri + "/serviceDiscovery" + serviceInput.key(), dagString);
+            FosterServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + serviceInput.key(), dagString);
           }
         }
         m_nameAndDigest = interest->getName();   // store the name with digest so that we can later generate the data packet with the same name/digest!
@@ -550,7 +550,7 @@ DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest
               // dagObject we are iterating here is left untouched - exactly what the old dump()/parse()
               // round trip achieved, minus four whole-DAG JSON conversions per generated interest.
               std::string simpleServiceName = x.key();
-              json prunedDagObject = DagServiceDiscoveryApp::PruneDagWorkflow(simpleServiceName, dagObject);
+              json prunedDagObject = FosterServiceDiscoveryApp::PruneDagWorkflow(simpleServiceName, dagObject);
 
               prunedDagObject["iGenTime"] = Simulator::Now().ToInteger(ns3::Time::NS);
               prunedDagObject["legNodeID"] = GetNode()->GetId(); // this node is exploring its own upstream input, independently of any other node hosting the same service (their makespans and queue loads differ, so their EFTs will too). Pairing this with the timestamp keeps those legs distinct in the NFD forwarder's duplicate check.
@@ -582,15 +582,15 @@ DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest
               m_dagServTracker[rxedInterestFullNameAndHash]["EFT"][serviceInputNameAndHash] = -1; // initialize to -1, meaning it is an invalid EFT value that hasn't been calculated yet.
 
               // generate the interest for this input
-              //DagServiceDiscoveryApp::SendInterest(m_prefixUri + "/serviceDiscovery" + serviceInputNameAndHash, updatedDagString);
-              //DagServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + serviceInputNameAndHash, updatedDagString);
+              //FosterServiceDiscoveryApp::SendInterest(m_prefixUri + "/serviceDiscovery" + serviceInputNameAndHash, updatedDagString);
+              //FosterServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + serviceInputNameAndHash, updatedDagString);
               NS_LOG_DEBUG("ServiceDiscoveryAPP: Sending Interest packet for " << *new_interest);
               // Call trace (for logging purposes)
               m_transmittedInterests(new_interest, this, m_face);
               m_appLink->onReceiveInterest(*new_interest);
 */
 
-              std::string serviceInputNameAndHash = DagServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + (std::string)x.key() + consumerName, updatedDagString);
+              std::string serviceInputNameAndHash = FosterServiceDiscoveryApp::SendInterest(m_prefixUri + m_SDNameUri + (std::string)x.key() + consumerName, updatedDagString);
               
               m_dagServTracker[rxedInterestFullNameAndHash]["inputsRxed"][serviceInputNameAndHash] = 0; // initialize to 0, meaning this input has not been received yet.
               m_dagServTracker[rxedInterestFullNameAndHash]["EFT"][serviceInputNameAndHash] = -1; // initialize to -1, meaning it is an invalid EFT value that hasn't been calculated yet.
@@ -644,7 +644,7 @@ DagServiceDiscoveryApp::OnInterest(std::shared_ptr<const ndn::Interest> interest
 
 // Callback that will be called when Data arrives
 void
-DagServiceDiscoveryApp::OnData(std::shared_ptr<const ndn::Data> data)
+FosterServiceDiscoveryApp::OnData(std::shared_ptr<const ndn::Data> data)
 {
   NS_LOG_DEBUG("Receiving Data packet for " << data->getName());
 

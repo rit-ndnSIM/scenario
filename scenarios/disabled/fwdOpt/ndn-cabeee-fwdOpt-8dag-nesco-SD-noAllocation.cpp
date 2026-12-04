@@ -154,7 +154,7 @@ main(int argc, char* argv[])
   routerApp.SetPrefix(Prefix);
 
   // Custom App for ServiceDiscovery
-  ndn::AppHelper serviceDiscoveryApp("DagServiceDiscoveryApp");
+  ndn::AppHelper serviceDiscoveryApp("FosterServiceDiscoveryApp");
   serviceDiscoveryApp.SetPrefix(Prefix);
 
 

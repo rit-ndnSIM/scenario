@@ -168,7 +168,7 @@ main(int argc, char* argv[])
   routerApp.Install(router2).Start(Seconds(0));
 
   // Custom App for ServiceDiscovery
-  ndn::AppHelper serviceDiscoveryApp("DagServiceDiscoveryApp");
+  ndn::AppHelper serviceDiscoveryApp("FosterServiceDiscoveryApp");
   serviceDiscoveryApp.SetPrefix(Prefix);
 
   serviceDiscoveryApp.SetAttribute("Service", StringValue("sensor"));

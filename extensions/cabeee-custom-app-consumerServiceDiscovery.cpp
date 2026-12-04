@@ -136,12 +136,12 @@ CustomAppConsumerServiceDiscovery::StartApplication()
     // Schedule send of first interest. If doing Poisson Process, the rest will be scheduled in succession after the data comes back for each one.
     Simulator::Schedule(m_WFstartTimeOffset, &CustomAppConsumerServiceDiscovery::SendInterest, this); //Time is relative from the current time, not from 0.
   }
-  if (m_serviceDiscovery == 1) // perform service discovery
+  if (m_serviceDiscovery == 1) // perform original service discovery (performs allocations for services to run, uses scheduler release messages, supports schedule compaction, etc)
   {
     Simulator::Schedule(m_SDstartTimeOffset, &CustomAppConsumerServiceDiscovery::SendSDInterest, this); //Time is relative from the current time, not from 0.
     Simulator::Schedule(m_WFstartTimeOffset, &CustomAppConsumerServiceDiscovery::SendInterest, this);   //Time is relative from the current time, not from 0.
   }
-  if (m_serviceDiscovery == 2) // perform service discovery
+  if (m_serviceDiscovery == 2) // perform FOSTER service discovery (uses current resource utilization for workflow EFT estimation)
   {
     // request only the first SD message. The WF request will be sent out as soon as we receive the SD data.
     // each WF request will be preceded by an SD.

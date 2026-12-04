@@ -21,8 +21,8 @@ LOGS=$LOGS:CustomAppConsumerServiceDiscovery="error|warn|info"
 LOGS=$LOGS:CustomAppConsumer2="error|warn"
 LOGS=$LOGS:CustomAppProducer="error|warn"
 LOGS=$LOGS:DagForwarderApp="error|warn"
-LOGS=$LOGS:DagServiceDiscoveryApp="error|warn|info|time|node|func"
-#LOGS=$LOGS:DagServiceDiscoveryApp="error|warn|info|debug|time|node|func"
+LOGS=$LOGS:FosterServiceDiscoveryApp="error|warn|info|time|node|func"
+#LOGS=$LOGS:FosterServiceDiscoveryApp="error|warn|info|debug|time|node|func"
 LOGS=$LOGS:ndn.App="error|warn"
 LOGS=$LOGS:DagOrchestratorA_App="error|warn"
 LOGS=$LOGS:DagServiceA_App="error|warn"
@@ -109,8 +109,11 @@ NAMES=(
 
 
     #"SD2_baseline_20runsx20reqx01cons_2_8servx4_10nodes_0P4_200PF_scalability"
-    "SD2_baseline_20runsx01reqx20cons_4servx10nodes_0P4_200PF_totalUsage"
+    #"SD2_baseline_20runsx01reqx20cons_4servx10nodes_0P4_200PF_totalUsage"
     #"SD2_stateArt_20runsx20reqx20cons_4servx10nodes_0P4_200PF"
+
+
+    "a-beam_dev"
 )
 
 
@@ -122,8 +125,8 @@ NAMES=(
 
 #export GEN_ALLOCATION_GRAPHS="true"
 export GEN_ALLOCATION_GRAPHS="false"
-#export FORCE_RERUN_ALL="true"   # Set to "true" to run everything. Set to "false" to only run missing/failed scenarios.
-export FORCE_RERUN_ALL="false"   # Set to "true" to run everything. Set to "false" to only run missing/failed scenarios.
+export FORCE_RERUN_ALL="true"   # Set to "true" to run everything. Set to "false" to only run missing/failed scenarios.
+#export FORCE_RERUN_ALL="false"   # Set to "true" to run everything. Set to "false" to only run missing/failed scenarios.
 export FORCE_TRACE=1    # Set to override trace settings in JSON file. This value is the trace interval in seconds.
 #export FORCE_TRACE=0.1    # Set to override trace settings in JSON file. This value is the trace interval in seconds.
 #export FORCE_MAKESPAN=20000000    # Set to override service makespanNS settings in JSON file. Zero means no override. Non-zero assigns the makespan in nanoseconds
@@ -563,7 +566,7 @@ for NAME in "${NAMES[@]}"; do
            "$(date '+%Y-%m-%d %H:%M:%S')" "$NAME" $NH $NM $NS $NAME_RUNTIME
     echo "CSV written to: $csv_out"
 
-    curl -d "dag_run complete! $NAME. exec time: $NH:$NM:$NS" ntfy.sh/cabeee-dag_run
+    #curl -d "dag_run complete! $NAME. exec time: $NH:$NM:$NS" ntfy.sh/cabeee-dag_run
 done
 
 
@@ -579,7 +582,7 @@ M=$(((TOTAL_RUNTIME % 3600) / 60))
 S=$((TOTAL_RUNTIME % 60))
 printf "\nTotal Execution Time: %02d:%02d:%02d (%d seconds)\n" $H $M $S $TOTAL_RUNTIME
 
-curl -d "ALL dag_runs complete! Sets: ${NAMES[*]}, total exec time: $H:$M:$S." ntfy.sh/cabeee-dag_run
+#curl -d "ALL dag_runs complete! Sets: ${NAMES[*]}, total exec time: $H:$M:$S." ntfy.sh/cabeee-dag_run
 
 echo -e "\a"
 sleep 0.5

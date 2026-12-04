@@ -17,10 +17,10 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-serviceDiscovery-app.hpp
+// cabeee-foster-serviceDiscovery-app.hpp
 
-#ifndef DAG_SERVICEDISCOVERY_APP_H_
-#define DAG_SERVICEDISCOVERY_APP_H_
+#ifndef FOSTER_SERVICEDISCOVERY_APP_H_
+#define FOSTER_SERVICEDISCOVERY_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
@@ -43,13 +43,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class DagServiceDiscoveryApp : public ndn::App {
+class FosterServiceDiscoveryApp : public ndn::App {
 public:
-  // register NS-3 type "DagServiceDiscoveryApp"
+  // register NS-3 type "FosterServiceDiscoveryApp"
   static TypeId
   GetTypeId();
 
-  DagServiceDiscoveryApp();
+  FosterServiceDiscoveryApp();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -106,4 +106,4 @@ private:
 
 } // namespace ns3
 
-#endif // DAG_SERVICEDISCOVERY_APP_H_
+#endif // FOSTER_SERVICEDISCOVERY_APP_H_
