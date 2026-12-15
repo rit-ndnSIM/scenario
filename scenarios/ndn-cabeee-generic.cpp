@@ -275,8 +275,30 @@ main(int argc, char* argv[])
             }
         }
 
-        ndn::AppHelper appHelper("DagForwarderApp");
-        ndn::AppHelper serviceDiscoveryApp("FosterServiceDiscoveryApp");
+
+
+        // Notice we now have different AppHelper names for each application type, instead of using only "appHelper" and "serviceDiscoveryApp" and reusing them
+        // producer apps
+        ndn::AppHelper customAppProducer("CustomAppProducer");
+
+        // consumer apps
+        ndn::AppHelper customAppConsumerServiceDiscovery("CustomAppConsumerServiceDiscovery");
+        ndn::AppHelper customAppConsumer2("CustomAppConsumer2");
+
+        // service running apps (run one instance for each service in each node hosting it)
+        ndn::AppHelper dagForwarderApp("DagForwarderApp");
+        ndn::AppHelper dagServiceA_App("DagServiceA_App");
+        ndn::AppHelper dagServiceB_App("DagServiceB_App");
+
+        // service discovery apps (run one instance for each service in each node hosting the service)
+        ndn::AppHelper fosterServiceDiscoveryApp("FosterServiceDiscoveryApp");
+        ndn::AppHelper shacdServiceDiscoveryApp("ShacdServiceDiscoveryApp");
+
+        // orchestrators (A and B run in one node only, but SHAcD controllers can have various instances distributed in the network)
+        ndn::AppHelper dagOrchestratorA_App("DagOrchestratorA_App");
+        ndn::AppHelper dagOrchestratorB_App("DagOrchestratorB_App");
+        //ndn::AppHelper shacdController_App("ShacdController_App");
+
 
         if (type == "producer") {
             if (overrideFreshness > 0)
@@ -286,31 +308,13 @@ main(int argc, char* argv[])
                 producerFreshnessMSmin = 0;
                 producerFreshnessMSmax = 0;
             }
-            appHelper = ndn::AppHelper("CustomAppProducer");
-            appHelper.SetAttribute("Makespan", UintegerValue(makespanNS));
-            appHelper.SetAttribute("FreshnessPeriod_ms", UintegerValue(producerFreshnessMS));
-            appHelper.SetAttribute("UniformFreshness", UintegerValue(producerFreshnessUniformDist));
-            appHelper.SetAttribute("minFreshness_ms", UintegerValue(producerFreshnessMSmin));
-            appHelper.SetAttribute("maxFreshness_ms", UintegerValue(producerFreshnessMSmax));
-            if (serviceDiscoveryFlag > 0) {
-                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
-                serviceDiscoveryApp.SetPrefix(Prefix);
-                if (serviceDiscoveryFlag == 1) {
-                    serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));
-                }
-                if (serviceDiscoveryFlag == 2) {
-                    serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
-                }
-                serviceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
-                serviceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
-                if (verbose) {
-                    std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
-                }
-                auto sd_app = serviceDiscoveryApp.Install(rtr_node);
-                sd_app.Start(Seconds(start));
-                if (end > 0)
-                    sd_app.Stop(Seconds(end));
-            }
+            //customAppProducer = ndn::AppHelper("CustomAppProducer");
+            customAppProducer.SetAttribute("Makespan", UintegerValue(makespanNS));
+            customAppProducer.SetAttribute("FreshnessPeriod_ms", UintegerValue(producerFreshnessMS));
+            customAppProducer.SetAttribute("UniformFreshness", UintegerValue(producerFreshnessUniformDist));
+            customAppProducer.SetAttribute("minFreshness_ms", UintegerValue(producerFreshnessMSmin));
+            customAppProducer.SetAttribute("maxFreshness_ms", UintegerValue(producerFreshnessMSmax));
+
             ndnGlobalRoutingHelper.AddOrigins(Prefix + srv_name, rtr_name);
             if (serviceDiscoveryFlag == 1) {
                 ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery" + srv_name, rtr_name);
@@ -318,45 +322,167 @@ main(int argc, char* argv[])
             if (serviceDiscoveryFlag == 2) {
                 ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
             }
+            if (serviceDiscoveryFlag == 3) {
+                ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+            }
+            customAppProducer.SetAttribute("Service", StringValue(srv_name));
+            customAppProducer.SetPrefix(Prefix);
+            auto app = customAppProducer.Install(rtr_node);
+            app.Start(Seconds(start));
+            if (end > 0) {app.Stop(Seconds(end));}
+
+            if (serviceDiscoveryFlag == 1) {
+                //fosterServiceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
+                fosterServiceDiscoveryApp.SetPrefix(Prefix);
+                fosterServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));
+                fosterServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                fosterServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                if (verbose) {
+                    std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                }
+                auto app = fosterServiceDiscoveryApp.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
+            }
+            if (serviceDiscoveryFlag == 2) {
+                //fosterServiceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
+                fosterServiceDiscoveryApp.SetPrefix(Prefix);
+                fosterServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                fosterServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                fosterServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                if (verbose) {
+                    std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                }
+                auto app = fosterServiceDiscoveryApp.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
+            }
+            if (serviceDiscoveryFlag == 3) {
+                //shacdServiceDiscoveryApp = ndn::AppHelper("ShacdServiceDiscoveryApp");
+                shacdServiceDiscoveryApp.SetPrefix(Prefix);
+                shacdServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                shacdServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                shacdServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                if (verbose) {
+                    std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                }
+                auto app = shacdServiceDiscoveryApp.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
+            }
+            
         } else if (type == "service") {
+
             if (Prefix == "nesco" || Prefix == "nescoSCOPT" ||
                 Prefix == "icnfc" || Prefix == "ndnfcp" || Prefix == "or3"){
-                appHelper = ndn::AppHelper("DagForwarderApp");
-                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
-            }
-            if (Prefix == "orchA") {
-                appHelper = ndn::AppHelper("DagServiceA_App");
-            }
-            if (Prefix == "orchB") {
-                appHelper = ndn::AppHelper("DagServiceB_App");
-            }
-            appHelper.SetAttribute("Makespan", UintegerValue(makespanNS));
-            if (serviceDiscoveryFlag > 0) {
-                serviceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
-                serviceDiscoveryApp.SetPrefix(Prefix);
+                //dagForwarderApp = ndn::AppHelper("DagForwarderApp");
+                dagForwarderApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+
+                ndnGlobalRoutingHelper.AddOrigins(Prefix + srv_name, rtr_name);
                 if (serviceDiscoveryFlag == 1) {
-                    serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery" + srv_name, rtr_name);
                 }
                 if (serviceDiscoveryFlag == 2) {
-                    serviceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
                 }
-                serviceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
-                serviceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
-                if (verbose) {
-                    std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                if (serviceDiscoveryFlag == 3) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
                 }
-                auto sd_app = serviceDiscoveryApp.Install(rtr_node);
-                sd_app.Start(Seconds(start));
-                if (end > 0)
-                    sd_app.Stop(Seconds(end));
+                dagForwarderApp.SetAttribute("Service", StringValue(srv_name));
+                dagForwarderApp.SetPrefix(Prefix);
+                auto app = dagForwarderApp.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
+
+                if (serviceDiscoveryFlag == 1) {
+                    //fosterServiceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
+                    fosterServiceDiscoveryApp.SetPrefix(Prefix);
+                    fosterServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery"));
+                    fosterServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                    fosterServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                    if (verbose) {
+                        std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                    }
+                    auto sd_app = fosterServiceDiscoveryApp.Install(rtr_node);
+                    sd_app.Start(Seconds(start));
+                    if (end > 0)
+                        sd_app.Stop(Seconds(end));
+                }
+                if (serviceDiscoveryFlag == 2) {
+                    //fosterServiceDiscoveryApp = ndn::AppHelper("FosterServiceDiscoveryApp");
+                    fosterServiceDiscoveryApp.SetPrefix(Prefix);
+                    fosterServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                    fosterServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                    fosterServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                    if (verbose) {
+                        std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                    }
+                    auto sd_app = fosterServiceDiscoveryApp.Install(rtr_node);
+                    sd_app.Start(Seconds(start));
+                    if (end > 0) {sd_app.Stop(Seconds(end));}
+                }
+                if (serviceDiscoveryFlag == 3) {
+                    //shacdServiceDiscoveryApp = ndn::AppHelper("ShacdServiceDiscoveryApp");
+                    shacdServiceDiscoveryApp.SetPrefix(Prefix);
+                    shacdServiceDiscoveryApp.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                    shacdServiceDiscoveryApp.SetAttribute("Service", StringValue(srv_name));
+                    shacdServiceDiscoveryApp.SetAttribute("Makespan", UintegerValue(makespanNS));
+                    if (verbose) {
+                        std::cout << "Now installing ServiceDiscoveryApp in router " << (rtr_name) << ", starting at time: " << start << std::endl;
+                    }
+                    auto sd_app = shacdServiceDiscoveryApp.Install(rtr_node);
+                    sd_app.Start(Seconds(start));
+                    if (end > 0) {sd_app.Stop(Seconds(end));}
+                }
             }
-            ndnGlobalRoutingHelper.AddOrigins(Prefix + srv_name, rtr_name);
-            if (serviceDiscoveryFlag == 1) {
-                ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery" + srv_name, rtr_name);
+
+            if (Prefix == "orchA") {
+                //dagServiceA_App = ndn::AppHelper("DagServiceA_App");
+                dagServiceA_App.SetAttribute("Makespan", UintegerValue(makespanNS));
+
+                ndnGlobalRoutingHelper.AddOrigins(Prefix + srv_name, rtr_name);
+                /*
+                if (serviceDiscoveryFlag == 1) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery" + srv_name, rtr_name);
+                }
+                if (serviceDiscoveryFlag == 2) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+                }
+                if (serviceDiscoveryFlag == 3) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+                }
+                */
+                dagServiceA_App.SetAttribute("Service", StringValue(srv_name));
+                dagServiceA_App.SetPrefix(Prefix);
+                auto app = dagServiceA_App.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
-            if (serviceDiscoveryFlag == 2) {
-                ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+
+            if (Prefix == "orchB") {
+                //dagServiceB_App = ndn::AppHelper("DagServiceB_App");
+                dagServiceB_App.SetAttribute("Makespan", UintegerValue(makespanNS));
+
+                ndnGlobalRoutingHelper.AddOrigins(Prefix + srv_name, rtr_name);
+                /*
+                if (serviceDiscoveryFlag == 1) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery" + srv_name, rtr_name);
+                }
+                if (serviceDiscoveryFlag == 2) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+                }
+                if (serviceDiscoveryFlag == 3) {
+                    ndnGlobalRoutingHelper.AddOrigins(Prefix + "/serviceDiscovery2" + srv_name, rtr_name);
+                }
+                */
+                dagServiceB_App.SetAttribute("Service", StringValue(srv_name));
+                dagServiceB_App.SetPrefix(Prefix);
+                auto app = dagServiceB_App.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
+            
         } else if (type == "consumer") {
             //TODO: do we want to support having the DAG workflow in the scenario_file? Right now we just support it being in a separate file (workflowFile)
             std::string workflow_file = "";
@@ -370,45 +496,61 @@ main(int argc, char* argv[])
             {
                 sdTimeoutComputationMultiplier = overrideSdTimeoutComputationMultiplier;
             }
-            //appHelper = ndn::AppHelper("CustomAppConsumer");
-            appHelper = ndn::AppHelper("CustomAppConsumerServiceDiscovery");
-            appHelper.SetAttribute("Workflow", StringValue(workflow_file));
+
+            //customAppConsumerServiceDiscovery = ndn::AppHelper("CustomAppConsumer");
+            //customAppConsumerServiceDiscovery = ndn::AppHelper("CustomAppConsumerServiceDiscovery");
+            customAppConsumerServiceDiscovery.SetAttribute("Workflow", StringValue(workflow_file));
+
+            
             if (Prefix == "nesco" || Prefix == "nescoSCOPT" ||
                 Prefix == "icnfc" || Prefix == "ndnfcp" || Prefix == "or3"){
-                appHelper.SetAttribute("Orchestrate", UintegerValue(0));
-                if (serviceDiscoveryFlag > 0) {
-                    if (serviceDiscoveryFlag == 1) {
-                        appHelper.SetAttribute("SDName", StringValue("/serviceDiscovery"));
-                        appHelper.SetAttribute("ResourceUtilization", UintegerValue(resourceUtilizationFlag));
-                        appHelper.SetAttribute("ResourceAllocation", UintegerValue(resourceAllocationFlag));
-                        appHelper.SetAttribute("AllocationReuse", UintegerValue(allocationReuseFlag));
-                        appHelper.SetAttribute("ScheduleCompaction", UintegerValue(scheduleCompactionFlag));
-                    }
-                    if (serviceDiscoveryFlag == 2) {
-                        appHelper.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
-                        appHelper.SetAttribute("SDTimeoutComputationMultiplier", DoubleValue(sdTimeoutComputationMultiplier));
-                    }
-                    appHelper.SetAttribute("SDstartTimeOffset", TimeValue(Seconds(startTimeOffsetSD)));
-                    appHelper.SetAttribute("WFstartTimeOffset", TimeValue(Seconds(startTimeOffsetWF)));
+                customAppConsumerServiceDiscovery.SetAttribute("Orchestrate", UintegerValue(0));
+                if (serviceDiscoveryFlag == 1) {
+                    customAppConsumerServiceDiscovery.SetAttribute("SDName", StringValue("/serviceDiscovery"));
+                    customAppConsumerServiceDiscovery.SetAttribute("ResourceUtilization", UintegerValue(resourceUtilizationFlag));
+                    customAppConsumerServiceDiscovery.SetAttribute("ResourceAllocation", UintegerValue(resourceAllocationFlag));
+                    customAppConsumerServiceDiscovery.SetAttribute("AllocationReuse", UintegerValue(allocationReuseFlag));
+                    customAppConsumerServiceDiscovery.SetAttribute("ScheduleCompaction", UintegerValue(scheduleCompactionFlag));
+                    customAppConsumerServiceDiscovery.SetAttribute("SDstartTimeOffset", TimeValue(Seconds(startTimeOffsetSD)));
+                    customAppConsumerServiceDiscovery.SetAttribute("WFstartTimeOffset", TimeValue(Seconds(startTimeOffsetWF)));
                 }
-                appHelper.SetAttribute("ServiceDiscovery", UintegerValue(serviceDiscoveryFlag));
+                if (serviceDiscoveryFlag == 2) {
+                    customAppConsumerServiceDiscovery.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                    customAppConsumerServiceDiscovery.SetAttribute("SDTimeoutComputationMultiplier", DoubleValue(sdTimeoutComputationMultiplier));
+                    customAppConsumerServiceDiscovery.SetAttribute("SDstartTimeOffset", TimeValue(Seconds(startTimeOffsetSD)));
+                    customAppConsumerServiceDiscovery.SetAttribute("WFstartTimeOffset", TimeValue(Seconds(startTimeOffsetWF)));
+                }
+                if (serviceDiscoveryFlag == 3) {
+                    customAppConsumerServiceDiscovery.SetAttribute("SDName", StringValue("/serviceDiscovery2"));
+                    customAppConsumerServiceDiscovery.SetAttribute("SDTimeoutComputationMultiplier", DoubleValue(sdTimeoutComputationMultiplier));
+                    customAppConsumerServiceDiscovery.SetAttribute("SDstartTimeOffset", TimeValue(Seconds(startTimeOffsetSD)));
+                    customAppConsumerServiceDiscovery.SetAttribute("WFstartTimeOffset", TimeValue(Seconds(startTimeOffsetWF)));
+                }
+                customAppConsumerServiceDiscovery.SetAttribute("ServiceDiscovery", UintegerValue(serviceDiscoveryFlag));
                 if (scenario_json.contains("poissonConsumerFrequency")) {
                     if (verbose) {
                         std::cout << "Now setting poisson consumer frequency for " << (srv_name) << " to " << scenario_json.at("poissonConsumerFrequency") << std::endl;
                     }
-                    appHelper.SetAttribute("Frequency", DoubleValue(scenario_json.at("poissonConsumerFrequency")));
+                    customAppConsumerServiceDiscovery.SetAttribute("Frequency", DoubleValue(scenario_json.at("poissonConsumerFrequency")));
                 }
                 if (scenario_json.contains("poissonConsumerNumInterests")) {
-                    appHelper.SetAttribute("NumInterests", UintegerValue(scenario_json.at("poissonConsumerNumInterests")));
-                    appHelper.SetAttribute("Poisson", UintegerValue(1));
+                    customAppConsumerServiceDiscovery.SetAttribute("NumInterests", UintegerValue(scenario_json.at("poissonConsumerNumInterests")));
+                    customAppConsumerServiceDiscovery.SetAttribute("Poisson", UintegerValue(1));
                 }
                 else {
-                    appHelper.SetAttribute("NumInterests", UintegerValue(1));
-                    appHelper.SetAttribute("Poisson", UintegerValue(0));
+                    customAppConsumerServiceDiscovery.SetAttribute("NumInterests", UintegerValue(1));
+                    customAppConsumerServiceDiscovery.SetAttribute("Poisson", UintegerValue(0));
                 }
+
+                customAppConsumerServiceDiscovery.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumerServiceDiscovery.SetPrefix(Prefix);
+                auto app = customAppConsumerServiceDiscovery.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
             if (Prefix == "orchA") {
-                appHelper.SetAttribute("Orchestrate", UintegerValue(1));
+                customAppConsumerServiceDiscovery.SetAttribute("Orchestrate", UintegerValue(1));
                 // now install the orchestrator
                 if (verbose) {
                     std::cout << "Now installing orchestratorA in router " << (rtr_name) << ", starting at time: 0" << std::endl;
@@ -417,9 +559,16 @@ main(int argc, char* argv[])
                 orchestratorAppA.SetPrefix(Prefix);
                 orchestratorAppA.SetAttribute("Service", StringValue("serviceOrchestration"));
                 orchestratorAppA.Install(rtr_node).Start(Seconds(0));
+
+                customAppConsumerServiceDiscovery.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumerServiceDiscovery.SetPrefix(Prefix);
+                auto app = customAppConsumerServiceDiscovery.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
             if (Prefix == "orchB") {
-                appHelper.SetAttribute("Orchestrate", UintegerValue(2));
+                customAppConsumerServiceDiscovery.SetAttribute("Orchestrate", UintegerValue(2));
                 // now install the orchestrator
                 if (verbose) {
                     std::cout << "Now installing orchestratorB in router " << (rtr_name) << ", starting at time: 0" << std::endl;
@@ -428,7 +577,16 @@ main(int argc, char* argv[])
                 orchestratorAppB.SetPrefix(Prefix);
                 orchestratorAppB.SetAttribute("Service", StringValue("serviceOrchestration"));
                 orchestratorAppB.Install(rtr_node).Start(Seconds(0));
+
+                customAppConsumerServiceDiscovery.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumerServiceDiscovery.SetPrefix(Prefix);
+                auto app = customAppConsumerServiceDiscovery.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+           
+
+
         } else if (type == "consumer2") {
             //TODO: do we want to support having the DAG workflow in the scenario_file? Right now we just support it being in a separate file (workflowFile)
             std::string workflow_file = "";
@@ -438,14 +596,23 @@ main(int argc, char* argv[])
                 std::cerr << "No workflow file specified for consumer " << (srv_name) << ". (make sure you use '--scenario FILE' and this file has workflowFile specified)\n";
                 std::exit(1);
             }
-            appHelper = ndn::AppHelper("CustomAppConsumer2");
-            appHelper.SetAttribute("Workflow", StringValue(workflow_file));
+
+            //customAppConsumer2 = ndn::AppHelper("CustomAppConsumer2");
+            customAppConsumer2.SetAttribute("Workflow", StringValue(workflow_file));
+
             if (Prefix == "nesco" || Prefix == "nescoSCOPT" ||
                 Prefix == "icnfc" || Prefix == "ndnfcp" || Prefix == "or3"){
-                appHelper.SetAttribute("Orchestrate", UintegerValue(0));
+                customAppConsumer2.SetAttribute("Orchestrate", UintegerValue(0));
+
+                customAppConsumer2.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumer2.SetPrefix(Prefix);
+                auto app = customAppConsumer2.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
             if (Prefix == "orchA") {
-                appHelper.SetAttribute("Orchestrate", UintegerValue(1));
+                customAppConsumer2.SetAttribute("Orchestrate", UintegerValue(1));
                 // now install the orchestrator
                 if (verbose) {
                     std::cout << "Now installing orchestratorA in router " << (rtr_name) << ", starting at time: 0" << std::endl;
@@ -454,9 +621,15 @@ main(int argc, char* argv[])
                 orchestratorAppA.SetPrefix(Prefix);
                 orchestratorAppA.SetAttribute("Service", StringValue("serviceOrchestration"));
                 orchestratorAppA.Install(rtr_node).Start(Seconds(0));
+                customAppConsumer2.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumer2.SetPrefix(Prefix);
+                auto app = customAppConsumer2.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
             if (Prefix == "orchB") {
-                appHelper.SetAttribute("Orchestrate", UintegerValue(2));
+                customAppConsumer2.SetAttribute("Orchestrate", UintegerValue(2));
                 // now install the orchestrator
                 if (verbose) {
                     std::cout << "Now installing orchestratorB in router " << (rtr_name) << ", starting at time: 0" << std::endl;
@@ -465,19 +638,19 @@ main(int argc, char* argv[])
                 orchestratorAppB.SetPrefix(Prefix);
                 orchestratorAppB.SetAttribute("Service", StringValue("serviceOrchestration"));
                 orchestratorAppB.Install(rtr_node).Start(Seconds(0));
+                customAppConsumer2.SetAttribute("Service", StringValue(srv_name));
+                customAppConsumer2.SetPrefix(Prefix);
+                auto app = customAppConsumer2.Install(rtr_node);
+                app.Start(Seconds(start));
+                if (end > 0) {app.Stop(Seconds(end));}
             }
+
+
         } else {
             std::cerr << "Unknown service type '" << type << "'\n";
             std::exit(EXIT_FAILURE);
         }
 
-        appHelper.SetAttribute("Service", StringValue(srv_name));
-        appHelper.SetPrefix(Prefix);
-        auto srv_app = appHelper.Install(rtr_node);
-
-        srv_app.Start(Seconds(start));
-        if (end > 0)
-            srv_app.Stop(Seconds(end));
         
     } // end for (const auto& hosting : scenario_json.at("routerHosting"))
 
