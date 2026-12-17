@@ -17,10 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-consumerServiceDiscovery.cpp
+// consumerSD-app.cpp
 
-#include "cabeee-custom-app-consumerServiceDiscovery.hpp"
-//#include "cabeee-dag-forwarder-common.hpp"
+#include "consumerSD-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"

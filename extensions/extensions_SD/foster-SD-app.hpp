@@ -17,14 +17,19 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-consumer.hpp
+// foster-SD-app.hpp
 
-#ifndef CUSTOM_APP_CONSUMER_POISSON_H_
-#define CUSTOM_APP_CONSUMER_POISSON_H_
+#ifndef FOSTER_SD_APP_H_
+#define FOSTER_SD_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
 #include "ns3/ndnSIM/apps/ndn-app.hpp"
+
+#include <nlohmann/json.hpp>
+using json = nlohmann::json;
+
+#include <map>
 
 namespace ns3 {
 
@@ -38,13 +43,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class CustomAppConsumerPoisson : public ndn::App {
+class FosterServiceDiscoveryApp : public ndn::App {
 public:
-  // register NS-3 type "CustomAppConsumerPoisson"
+  // register NS-3 type "FosterServiceDiscoveryApp"
   static TypeId
   GetTypeId();
 
-  CustomAppConsumerPoisson();
+  FosterServiceDiscoveryApp();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -63,22 +68,42 @@ public:
   OnData(std::shared_ptr<const ndn::Data> contentObject);
 
 private:
-  void
-  SendInterest();
+  // Takes and returns the DAG as a json object rather than a serialized string. The caller already holds
+  // a json object, so the string form meant dumping it and re-parsing on the way in, then again on the
+  // way out - four JSON conversions per generated interest, all on the hot path.
+  json
+  PruneDagWorkflow(const std::string& interestName, json dagObject);
+  std::string
+  SendInterest(const std::string& interestName, std::string);
   
 private:
   bool m_isRunning;
   ndn::Name m_prefix;
+  ndn::Name m_SDName;
+  ndn::Name m_name;
+  std::string m_nameUri;
+  ndn::Name m_nameAndDigest;
   ndn::Name m_service;
-  uint16_t m_orchestrate;
-  std::string m_dagPath;
-  Time m_startTime;
-  Time m_endTime;
-  double m_frequency; // how many interests per second on average?
-  uint16_t m_numInterests; // total number of interests to generate
-  uint16_t m_interestNum; // to keep track of how many interests we've generated
+
+  // Cached toUri() of the ndn::Name members above. These are ns-3 Attributes, fixed before
+  // StartApplication() and never reassigned, so their URI form is constant for the run. Calling
+  // toUri() rebuilds and reallocates the string every time, and it was being called on these
+  // several times per interest on the hot path, so we build each once in StartApplication().
+  std::string m_prefixUri;
+  std::string m_SDNameUri;
+  std::string m_serviceUri;
+
+  uint64_t m_makespan;
+  json m_dagServTracker; // with this data structure, we can keep track of WHICH inputs have arrived, rather than just the NUMBER of inputs. (in case one inputs arrives multiple times)
+  //json m_dagObject;
+  //int m_numRxedInputs;
+  //int m_inputTotal;
+  //std::map <std::string, std::vector<ndn::Block> > m_mapOfRxedBlocks;
+  //std::map <std::string, std::vector<std::string> > m_mapOfRxedBlocks;
+  //std::vector <unsigned char> m_vectorOfServiceInputs;
+  ndn::time::milliseconds m_lowestFreshness;
 };
 
 } // namespace ns3
 
-#endif // CUSTOM_APP_CONSUMER_POISSON_H_
+#endif // FOSTER_SD_APP_H_

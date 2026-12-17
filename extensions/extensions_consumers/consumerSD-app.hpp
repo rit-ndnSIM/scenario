@@ -17,19 +17,14 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-serviceA-app.hpp
+// consumerSD-app.hpp
 
-#ifndef DAG_SERVICEA_APP_H_
-#define DAG_SERVICEA_APP_H_
+#ifndef CONSUMERSD_APP_H_
+#define CONSUMERSD_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
 #include "ns3/ndnSIM/apps/ndn-app.hpp"
-
-#include <nlohmann/json.hpp>
-using json = nlohmann::json;
-
-#include <map>
 
 namespace ns3 {
 
@@ -43,13 +38,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class DagServiceA_App : public ndn::App {
+class CustomAppConsumerServiceDiscovery : public ndn::App {
 public:
-  // register NS-3 type "DagServiceA_App"
+  // register NS-3 type "CustomAppConsumerServiceDiscovery"
   static TypeId
   GetTypeId();
 
-  DagServiceA_App();
+  CustomAppConsumerServiceDiscovery();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -63,36 +58,53 @@ public:
   virtual void
   OnInterest(std::shared_ptr<const ndn::Interest> interest);
 
-
   // (overridden from ndn::App) Callback that will be called when Data arrives
   virtual void
   OnData(std::shared_ptr<const ndn::Data> contentObject);
 
-
 private:
   void
-  SendInterest(const std::string& interestName, std::string);
-
+  SendInterest();
+  void
+  SendSDInterest();
+  
 private:
   bool m_isRunning;
   ndn::Name m_prefix;
-  ndn::Name m_name;
-  std::string m_nameUri;
-  ndn::Name m_nameAndDigest;
   ndn::Name m_service;
-  uint64_t m_makespan;
-  //ndn::Data m_data;
-  bool m_done;
-  int64_t m_serviceOutput;
-  json m_dagServTracker; // with this data structure, we can keep track of WHICH inputs have arrived, rather than just the NUMBER of inputs. (in case one inputs arrives multiple times)
-  json m_dagObject;
+  ndn::Name m_SDName;
 
-  //std::map <std::string, std::vector<ndn::Block> > m_mapOfRxedBlocks;
-  //std::map <std::string, std::vector<std::string> > m_mapOfRxedBlocks;
-  std::vector <unsigned char> m_vectorOfServiceInputs;
-  ndn::time::milliseconds m_lowestFreshness;
+  // Cached toUri() of the ndn::Name members above. These are ns-3 Attributes, fixed before
+  // StartApplication() and never reassigned, so their URI form is constant for the run. Calling
+  // toUri() rebuilds and reallocates the string every time, and it was being called on these
+  // several times per interest on the hot path, so we build each once in StartApplication().
+  std::string m_prefixUri;
+  std::string m_serviceUri;
+  std::string m_SDNameUri;
+
+  uint16_t m_orchestrate;
+  uint16_t m_serviceDiscovery;
+  uint16_t m_resourceUtilization;
+  uint16_t m_resourceAllocation;
+  uint16_t m_allocationReuse;
+  uint16_t m_scheduleCompaction;
+  std::string m_dagPath;
+  Time m_appStartTime;
+  bool m_SDrunning;
+  bool m_WFrunning;
+  Time m_SDstartTimeOffset;
+  Time m_SDstartTime;
+  Time m_SDendTime;
+  Time m_WFstartTimeOffset;
+  Time m_WFstartTime;
+  Time m_WFendTime;
+  double m_frequency; // how many interests per second on average?
+  uint16_t m_numInterests; // total number of interests to generate
+  uint16_t m_poisson; // 1 or 0 for true/false
+  uint16_t m_interestNum; // to keep track of how many interests we've generated
+  double m_SDtimeoutComputationMultiplier; // multiplier for how long to consider computation in EFT timeouts. -1 means don't perform timeout optmization at all. Zero means computation not considered. >0 assigns the multiplier. Ex: 10 means 10x faster computation available assumed in nodes that have not yet responded.
 };
 
 } // namespace ns3
 
-#endif // DAG_SERVICEA_APP_H_
+#endif // CONSUMERSD_APP_H_

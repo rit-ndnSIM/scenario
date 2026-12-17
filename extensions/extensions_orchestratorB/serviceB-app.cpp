@@ -17,9 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-serviceB-app.cpp
+// serviceB-app.cpp
 
-#include "cabeee-dag-serviceB-app.hpp"
+#include "serviceB-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"

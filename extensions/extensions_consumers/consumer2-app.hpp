@@ -17,19 +17,14 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-forwarder-app.hpp
+// consumer2-app.hpp
 
-#ifndef DAG_FORWARDER_APP_H_
-#define DAG_FORWARDER_APP_H_
+#ifndef CONSUMER2_APP_H_
+#define CONSUMER2_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
 #include "ns3/ndnSIM/apps/ndn-app.hpp"
-
-#include <nlohmann/json.hpp>
-using json = nlohmann::json;
-
-#include <map>
 
 namespace ns3 {
 
@@ -43,13 +38,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class DagForwarderApp : public ndn::App {
+class CustomAppConsumer2 : public ndn::App {
 public:
-  // register NS-3 type "DagForwarderApp"
+  // register NS-3 type "CustomAppConsumer2"
   static TypeId
   GetTypeId();
 
-  DagForwarderApp();
+  CustomAppConsumer2();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -68,37 +63,19 @@ public:
   OnData(std::shared_ptr<const ndn::Data> contentObject);
 
 private:
-  //void
-  std::string
-  PruneDAGandSendInterest(const std::string& interestName, std::string, bool);
+  void
+  SendInterest();
   
 private:
   bool m_isRunning;
   ndn::Name m_prefix;
-  ndn::Name m_name;
   ndn::Name m_service;
-
-  // Cached toUri() of the ndn::Name members above. These are ns-3 Attributes, fixed before
-  // StartApplication() and never reassigned, so their URI form is constant for the run. Calling
-  // toUri() rebuilds and reallocates the string every time, and it was being called on these
-  // several times per interest on the hot path, so we build each once in StartApplication().
-  std::string m_prefixUri;
-  std::string m_serviceUri;
-
-  uint64_t m_makespan;
-  json m_dagServTracker; // with this data structure, we can keep track of WHICH inputs have arrived, rather than just the NUMBER of inputs. (in case one inputs arrives multiple times)
-  //json m_dagObject;
-  //int m_numRxedInputs;
-  //int m_inputTotal;
-  //std::map <std::string, std::vector<ndn::Block> > m_mapOfRxedBlocks;
-  //std::map <std::string, std::vector<std::string> > m_mapOfRxedBlocks;
-
-  //std::vector <unsigned char> m_vectorOfServiceInputs;
-  std::map <std::string, std::vector <unsigned char> > m_mapOfVectorOfServiceInputs;
-
-  ndn::time::milliseconds m_lowestFreshness;
+  uint16_t m_orchestrate;
+  std::string m_dagPath;
+  Time m_startTime;
+  Time m_endTime;
 };
 
 } // namespace ns3
 
-#endif // DAG_FORWARDER_APP_H_
+#endif // CONSUMER2_APP_H_

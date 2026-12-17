@@ -17,10 +17,10 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-consumer.hpp
+// csUpdater-app.hpp
 
-#ifndef CUSTOM_APP_CONSUMER_H_
-#define CUSTOM_APP_CONSUMER_H_
+#ifndef CSUPDATER_APP_H_
+#define CSUPDATER_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
@@ -38,13 +38,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class CustomAppConsumer : public ndn::App {
+class CustomAppCsUpdater : public ndn::App {
 public:
-  // register NS-3 type "CustomAppConsumer"
+  // register NS-3 type "CustomAppCsUpdater"
   static TypeId
   GetTypeId();
 
-  CustomAppConsumer();
+  CustomAppCsUpdater();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -68,14 +68,11 @@ private:
   
 private:
   bool m_isRunning;
+  ndn::Name m_name;
   ndn::Name m_prefix;
   ndn::Name m_service;
-  uint16_t m_orchestrate;
-  std::string m_dagPath;
-  Time m_startTime;
-  Time m_endTime;
 };
 
 } // namespace ns3
 
-#endif // CUSTOM_APP_CONSUMER_H_
+#endif // CSUPDATER_APP_H_

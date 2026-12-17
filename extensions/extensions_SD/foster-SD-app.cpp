@@ -17,9 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-foster-serviceDiscovery-app.cpp
+// foster-SD-app.cpp
 
-#include "cabeee-foster-serviceDiscovery-app.hpp"
+#include "foster-SD-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"

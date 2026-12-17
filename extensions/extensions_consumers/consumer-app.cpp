@@ -17,10 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-consumer.cpp
+// consumer-app.cpp
 
-#include "cabeee-custom-app-consumer-poisson.hpp"
-//#include "cabeee-dag-forwarder-common.hpp"
+#include "consumer-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"
@@ -39,9 +38,6 @@
 using json = nlohmann::json;
 
 #include "ns3/uinteger.h"
-#include "ns3/double.h"
-#include <thread>
-#include <chrono>
 
 //#include "ns3/ndnSIM/ndn-cxx/ndn-cxx/encoding/encoder.hpp"
 //#include "ns3/ndnSIM/ndn-cxx/ndn-cxx/encoding/block.hpp"
@@ -49,42 +45,38 @@ using json = nlohmann::json;
 //#include "ns3/ndnSIM/ndn-cxx/encoding/block-helpers.hpp"
 
 
-NS_LOG_COMPONENT_DEFINE("CustomAppConsumerPoisson");
+NS_LOG_COMPONENT_DEFINE("CustomAppConsumer");
 
 namespace ns3 {
 
-NS_OBJECT_ENSURE_REGISTERED(CustomAppConsumerPoisson);
+NS_OBJECT_ENSURE_REGISTERED(CustomAppConsumer);
 
 // register NS-3 type
 TypeId
-CustomAppConsumerPoisson::GetTypeId()
+CustomAppConsumer::GetTypeId()
 {
-  static TypeId tid = TypeId("CustomAppConsumerPoisson")
+  static TypeId tid = TypeId("CustomAppConsumer")
     .SetParent<ndn::App>()
-    .AddConstructor<CustomAppConsumerPoisson>()
+    .AddConstructor<CustomAppConsumer>()
     .AddAttribute("Prefix", "Requested prefix", StringValue("/dumb-interest"),
-                    ndn::MakeNameAccessor(&CustomAppConsumerPoisson::m_prefix), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&CustomAppConsumer::m_prefix), ndn::MakeNameChecker())
     .AddAttribute("Service", "Requested service", StringValue("/dumb-interest"),
-                    ndn::MakeNameAccessor(&CustomAppConsumerPoisson::m_service), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&CustomAppConsumer::m_service), ndn::MakeNameChecker())
     .AddAttribute("Workflow", "Requested workflow", StringValue("/workflows/dummy-workflow"),
-                    MakeStringAccessor(&CustomAppConsumerPoisson::m_dagPath), MakeStringChecker())
+                    MakeStringAccessor(&CustomAppConsumer::m_dagPath), MakeStringChecker())
     .AddAttribute("Orchestrate", "Requested orchestration", UintegerValue(0),
-                    MakeUintegerAccessor(&CustomAppConsumerPoisson::m_orchestrate), MakeUintegerChecker<uint16_t>())
-    .AddAttribute("Frequency", "Average number of interests per second - frequency", DoubleValue(10),
-                    MakeDoubleAccessor(&CustomAppConsumerPoisson::m_frequency), MakeDoubleChecker<double>())
-    .AddAttribute("NumInterests", "Total number of interests to generate", UintegerValue(100),
-                    MakeUintegerAccessor(&CustomAppConsumerPoisson::m_numInterests), MakeUintegerChecker<uint16_t>());
+                    MakeUintegerAccessor(&CustomAppConsumer::m_orchestrate), MakeUintegerChecker<uint16_t>());
   return tid;
 }
 
-CustomAppConsumerPoisson::CustomAppConsumerPoisson()
+CustomAppConsumer::CustomAppConsumer()
   : m_isRunning(false)
 {
 }
 
 // Processing upon start of the application
 void
-CustomAppConsumerPoisson::StartApplication()
+CustomAppConsumer::StartApplication()
 {
   // initialize ndn::App
   ndn::App::StartApplication();
@@ -98,25 +90,20 @@ CustomAppConsumerPoisson::StartApplication()
   // Although I don't see the log entry for receiving an interest.
 
 
-  // Schedule send of first interest. The rest will be scheduled in succession after the data comes back for each one.
-  Simulator::Schedule(Seconds(1), &CustomAppConsumerPoisson::SendInterest, this);
-  m_interestNum = 1;
-
-  // Schedule send of 100 interests
-  //Ptr<RandomVariableStream> randomWaitTime;
-  //randomWaitTime = CreateObject<ExponentialRandomVariable>();                   // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-  //randomWaitTime->SetAttribute("Mean", DoubleValue(1.0 / m_frequency));         // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-  //randomWaitTime->SetAttribute("Bound", DoubleValue(50 * 1.0 / m_frequency));   // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-  //double time = 1.0; //start generating interests at 1 second.
-  //for (int interestNum = 0; interestNum < m_numInterests; interestNum++) {
-    //Simulator::Schedule(Seconds(time), &CustomAppConsumerPoisson::SendInterest, this);
-    //time += randomWaitTime->GetValue();
-  //}
+  // Schedule send of first interest
+  Simulator::Schedule(Seconds(1.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(2.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(3.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(4.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(5.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(6.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(7.0), &CustomAppConsumer::SendInterest, this);
+  //Simulator::Schedule(Seconds(8.0), &CustomAppConsumer::SendInterest, this);
 }
 
 // Processing when application is stopped
 void
-CustomAppConsumerPoisson::StopApplication()
+CustomAppConsumer::StopApplication()
 {
   m_isRunning = false;
   // cleanup ndn::App
@@ -124,15 +111,13 @@ CustomAppConsumerPoisson::StopApplication()
 }
 
 void
-CustomAppConsumerPoisson::SendInterest()
+CustomAppConsumer::SendInterest()
 {
   if (!m_isRunning)
   {
     NS_LOG_DEBUG("Warning: trying to send interest while application is stopped!");
     return;
   }
-
-  //std::cout << "\n  Sending new workflow interest: " << m_interestNum << "/" << m_numInterests << std::endl;
 
   m_startTime = Simulator::Now();
 
@@ -145,8 +130,8 @@ CustomAppConsumerPoisson::SendInterest()
   auto interest = std::make_shared<ndn::Interest>(m_prefix); // this name is just a placeholder
   Ptr<UniformRandomVariable> rand = CreateObject<UniformRandomVariable>();
   interest->setNonce(rand->GetValue(0, std::numeric_limits<uint32_t>::max()));
-  interest->setInterestLifetime(ndn::time::seconds(10));
-  interest->setMustBeFresh(true);
+  interest->setInterestLifetime(ndn::time::seconds(540));
+  //interest->setMustBeFresh(true);
 
   /*
   // this is my attempt to create the dag workflow using a struct, rather than using JSON. I aborted early on.
@@ -381,7 +366,7 @@ CustomAppConsumerPoisson::SendInterest()
 
 // Callback that will be called when Interest arrives
 void
-CustomAppConsumerPoisson::OnInterest(std::shared_ptr<const ndn::Interest> interest)
+CustomAppConsumer::OnInterest(std::shared_ptr<const ndn::Interest> interest)
 {
   ndn::App::OnInterest(interest);
 
@@ -404,11 +389,11 @@ CustomAppConsumerPoisson::OnInterest(std::shared_ptr<const ndn::Interest> intere
 
 // Callback that will be called when Data arrives
 void
-CustomAppConsumerPoisson::OnData(std::shared_ptr<const ndn::Data> data)
+CustomAppConsumer::OnData(std::shared_ptr<const ndn::Data> data)
 {
   NS_LOG_DEBUG("Receiving Data packet for " << data->getName());
 
-  //std::cout << "\n\n      CONSUMER: DATA received for name " << data->getName() << std::endl << "\n\n";
+  std::cout << "\n\n      CONSUMER: DATA received for name " << data->getName() << std::endl << "\n\n";
 
   //ndn::Block myRxedBlock = data->getContent();
   //std::cout << "\nCONSUMER: result = " << myRxedBlock << std::endl << "\n\n";
@@ -435,31 +420,15 @@ CustomAppConsumerPoisson::OnData(std::shared_ptr<const ndn::Data> data)
   int64_t finalResult = 0;
   finalResult = dataPacketContents["serviceOutput"];
 
-  //std::cout << "  Final answer for    " << m_service.ndn::Name::toUri() << " " << m_interestNum << "/" << m_numInterests << ": " <<  (int)(*pContent) << std::endl;
-  std::cout << "  Final answer for consumer node    " << GetNode()->GetId() << ", service " << m_service.ndn::Name::toUri() << ", interest # " << m_interestNum << "/" << m_numInterests << ": " <<  finalResult << std::endl;
+  //std::cout << "\n  The final answer is: " <<  (int)(*pContent) << std::endl << "\n\n";
+  std::cout << "\n  The final answer is: " <<  finalResult << std::endl << "\n\n";
 
   m_endTime = Simulator::Now();
   Time serviceLatency = m_endTime - m_startTime;
-  std::cout << "  Service Latency for consumer node " << GetNode()->GetId() << ", service " << m_service.ndn::Name::toUri() << ", interest # " << m_interestNum << "/" << m_numInterests << ": " <<  serviceLatency.GetMilliSeconds() << " milliseconds." << std::endl;
-  std::cout << "  Service Latency for consumer node " << GetNode()->GetId() << ", service " << m_service.ndn::Name::toUri() << ", interest # " << m_interestNum << "/" << m_numInterests << ": " <<  serviceLatency.GetMicroSeconds() << " microseconds." << std::endl;
+  std::cout << "\n  Service Latency: " <<  serviceLatency.GetMilliSeconds() << " milliseconds." << std::endl;
+  std::cout << "\n  Service Latency: " <<  serviceLatency.GetMicroSeconds() << " microseconds." << std::endl;
 
-  std::cout << std::endl;
-
-
-  // now that the previous workflow interest has been satisfied, we can schedule the next one. We wait so that we don't have more
-  // than one active request. Otherwise, we would need a more complex way of measuring the latency of concurrently running requests.
-  if (m_interestNum < m_numInterests)
-  {
-    m_interestNum++;
-    Ptr<RandomVariableStream> randomWaitTime;
-    randomWaitTime = CreateObject<ExponentialRandomVariable>();                   // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-    randomWaitTime->SetAttribute("Mean", DoubleValue(1.0 / m_frequency));         // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-    randomWaitTime->SetAttribute("Bound", DoubleValue(50 * 1.0 / m_frequency));   // borrowed from ndn-consumer-cbr for exponential wait (Poisson process)
-    Simulator::Schedule(Seconds(randomWaitTime->GetValue()), &CustomAppConsumerPoisson::SendInterest, this); // wait random time before starting next interest. Time is relative from the current time, not from 0.
-  }
-  //else{
-    //Simulator::Stop(Simulator::Now()); // end the simulation as soon as we receive this data packet, no need to keep going. This only applies if this is the ONLY consumer in our simulation
-  //}
+  Simulator::Stop(Simulator::Now()); // end the simulation as soon as we receive this data packet, no need to keep going.
 
 }
 

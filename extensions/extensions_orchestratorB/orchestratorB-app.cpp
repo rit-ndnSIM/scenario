@@ -25,9 +25,9 @@
 // Eventually, respond to the consumer with the final data result.
 
 
-// cabeee-dag-orchestratorB-app.cpp
+// orchestratorB-app.cpp
 
-#include "cabeee-dag-orchestratorB-app.hpp"
+#include "orchestratorB-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"

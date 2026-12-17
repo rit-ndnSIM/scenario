@@ -17,10 +17,10 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-producer.hpp
+// producer-app.hpp
 
-#ifndef CUSTOM_APP_PRODUCER_H_
-#define CUSTOM_APP_PRODUCER_H_
+#ifndef PRODUCER_APP_H_
+#define PRODUCER_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
@@ -80,4 +80,4 @@ private:
 
 } // namespace ns3
 
-#endif // CUSTOM_APP_PRODUCER_H_
+#endif // PRODUCER_APP_H_

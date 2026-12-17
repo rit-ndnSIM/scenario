@@ -17,10 +17,10 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-dag-orchestratorB-app.hpp
+// orchestratorA-app.hpp
 
-#ifndef DAG_ORCHESTRATORB_APP_H_
-#define DAG_ORCHESTRATORB_APP_H_
+#ifndef ORCHESTRATORA_APP_H_
+#define ORCHESTRATORA_APP_H_
 
 #include "ns3/ndnSIM/model/ndn-common.hpp"
 
@@ -43,13 +43,13 @@ namespace ns3 {
  *
  * When an Interest is received, it is replied with a Data with 1024-byte fake payload
  */
-class DagOrchestratorB_App : public ndn::App {
+class DagOrchestratorA_App : public ndn::App {
 public:
-  // register NS-3 type "DagOrchestratorB_App"
+  // register NS-3 type "DagOrchestratorA_App"
   static TypeId
   GetTypeId();
 
-  DagOrchestratorB_App();
+  DagOrchestratorA_App();
 
   // (overridden from ndn::App) Processing upon start of the application
   virtual void
@@ -75,8 +75,9 @@ private:
   bool m_isRunning;
   ndn::Name m_prefix;
   ndn::Name m_name;
-  //std::string m_nameUri;
-  ndn::Name m_nameAndDigest;
+  //ndn::Name m_nameAndDigest;
+  //std::vector<ndn::Name> m_nameAndDigestVector; // we make it a vector so that we can use a single orchestrator with multiple consumers all requesting different workflows at the same time.
+  std::map<std::string, ndn::Name> m_wf2OrchestratorMap; // we make it a map so that we can use a single orchestrator with multiple consumers all requesting different workflows at the same time.
   ndn::Name m_service;
   json m_dagOrchTracker; // with this data structure, we can keep track of WHICH inputs have arrived, rather than just the NUMBER of inputs. (in case one inputs arrives multiple times)
   json m_dagObject;
@@ -84,8 +85,6 @@ private:
   ////std::map <std::string, std::vector<ndn::Block> > m_mapOfRxedBlocks;
   //std::map <std::string, std::vector<std::string> > m_mapOfRxedBlocks;
   //std::map <std::string, unsigned char> m_mapOfServiceInputs;
-  std::vector <unsigned char> m_vectorOfServiceInputs;   // keeps a vector of ALL received results   (to feed downstream service inputs)
-  unsigned char m_serviceInputIndex;
   std::list <std::string> m_listOfServicesWithInputs;   // keeps track of which services have inputs
   std::list <std::string> m_listOfRootServices;         // keeps track of which services don't have any inputs
   std::list <std::string> m_listOfSinkNodes;            // keeps track of which node doesn't have an output (usually this is just the consumer)
@@ -94,4 +93,4 @@ private:
 
 } // namespace ns3
 
-#endif // DAG_ORCHESTRATORB_APP_H_
+#endif // ORCHESTRATORA_APP_H_

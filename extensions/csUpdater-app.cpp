@@ -17,9 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-csUpdater.cpp
+// csUpdater-app.cpp
 
-#include "cabeee-custom-app-csUpdater.hpp"
+#include "csUpdater-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"

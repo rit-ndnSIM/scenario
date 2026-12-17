@@ -17,10 +17,9 @@
  * ndnSIM, e.g., in COPYING.md file.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-// cabeee-custom-app-consumer.cpp
+// consumer2-app.cpp
 
-#include "cabeee-custom-app-consumer.hpp"
-//#include "cabeee-dag-forwarder-common.hpp"
+#include "consumer2-app.hpp"
 
 #include "ns3/ptr.h"
 #include "ns3/log.h"
@@ -46,38 +45,38 @@ using json = nlohmann::json;
 //#include "ns3/ndnSIM/ndn-cxx/encoding/block-helpers.hpp"
 
 
-NS_LOG_COMPONENT_DEFINE("CustomAppConsumer");
+NS_LOG_COMPONENT_DEFINE("CustomAppConsumer2");
 
 namespace ns3 {
 
-NS_OBJECT_ENSURE_REGISTERED(CustomAppConsumer);
+NS_OBJECT_ENSURE_REGISTERED(CustomAppConsumer2);
 
 // register NS-3 type
 TypeId
-CustomAppConsumer::GetTypeId()
+CustomAppConsumer2::GetTypeId()
 {
-  static TypeId tid = TypeId("CustomAppConsumer")
+  static TypeId tid = TypeId("CustomAppConsumer2")
     .SetParent<ndn::App>()
-    .AddConstructor<CustomAppConsumer>()
+    .AddConstructor<CustomAppConsumer2>()
     .AddAttribute("Prefix", "Requested prefix", StringValue("/dumb-interest"),
-                    ndn::MakeNameAccessor(&CustomAppConsumer::m_prefix), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&CustomAppConsumer2::m_prefix), ndn::MakeNameChecker())
     .AddAttribute("Service", "Requested service", StringValue("/dumb-interest"),
-                    ndn::MakeNameAccessor(&CustomAppConsumer::m_service), ndn::MakeNameChecker())
+                    ndn::MakeNameAccessor(&CustomAppConsumer2::m_service), ndn::MakeNameChecker())
     .AddAttribute("Workflow", "Requested workflow", StringValue("/workflows/dummy-workflow"),
-                    MakeStringAccessor(&CustomAppConsumer::m_dagPath), MakeStringChecker())
+                    MakeStringAccessor(&CustomAppConsumer2::m_dagPath), MakeStringChecker())
     .AddAttribute("Orchestrate", "Requested orchestration", UintegerValue(0),
-                    MakeUintegerAccessor(&CustomAppConsumer::m_orchestrate), MakeUintegerChecker<uint16_t>());
+                    MakeUintegerAccessor(&CustomAppConsumer2::m_orchestrate), MakeUintegerChecker<uint16_t>());
   return tid;
 }
 
-CustomAppConsumer::CustomAppConsumer()
+CustomAppConsumer2::CustomAppConsumer2()
   : m_isRunning(false)
 {
 }
 
 // Processing upon start of the application
 void
-CustomAppConsumer::StartApplication()
+CustomAppConsumer2::StartApplication()
 {
   // initialize ndn::App
   ndn::App::StartApplication();
@@ -92,19 +91,19 @@ CustomAppConsumer::StartApplication()
 
 
   // Schedule send of first interest
-  Simulator::Schedule(Seconds(1.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(2.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(3.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(4.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(5.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(6.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(7.0), &CustomAppConsumer::SendInterest, this);
-  //Simulator::Schedule(Seconds(8.0), &CustomAppConsumer::SendInterest, this);
+  Simulator::Schedule(Seconds(1.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(2.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(3.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(4.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(5.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(6.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(7.0), &CustomAppConsumer2::SendInterest, this);
+  //Simulator::Schedule(Seconds(8.0), &CustomAppConsumer2::SendInterest, this);
 }
 
 // Processing when application is stopped
 void
-CustomAppConsumer::StopApplication()
+CustomAppConsumer2::StopApplication()
 {
   m_isRunning = false;
   // cleanup ndn::App
@@ -112,7 +111,7 @@ CustomAppConsumer::StopApplication()
 }
 
 void
-CustomAppConsumer::SendInterest()
+CustomAppConsumer2::SendInterest()
 {
   if (!m_isRunning)
   {
@@ -131,7 +130,7 @@ CustomAppConsumer::SendInterest()
   auto interest = std::make_shared<ndn::Interest>(m_prefix); // this name is just a placeholder
   Ptr<UniformRandomVariable> rand = CreateObject<UniformRandomVariable>();
   interest->setNonce(rand->GetValue(0, std::numeric_limits<uint32_t>::max()));
-  interest->setInterestLifetime(ndn::time::seconds(540));
+  interest->setInterestLifetime(ndn::time::seconds(5));
   //interest->setMustBeFresh(true);
 
   /*
@@ -179,7 +178,7 @@ CustomAppConsumer::SendInterest()
   {
     for (auto& y : dagObject["dag"][x.key()].items())
     {
-      if (y.key() == "/consumer")
+      if (y.key() == "/consumer2")
       {
         sinkService = x.key();
       }
@@ -245,14 +244,15 @@ CustomAppConsumer::SendInterest()
 
   if (numOfSinkServices != 1)
   {
-    NS_LOG_DEBUG("ERROR, this should not happen. Consumer found more than one (or none) sink services!" << '\n');
+    NS_LOG_DEBUG("ERROR, this should not happen. Consumer2 found more than one (or none) sink services!" << '\n');
     return;
   }
 
 */
 
-  //std::cout << "Consumer: Full DAG as read: " << std::setw(2) << dagObject << '\n';
-  //std::cout << "Consumer: setting head to sinkService: " << sinkService << '\n';
+
+  //std::cout << "Consumer2: Full DAG as read: " << std::setw(2) << dagObject << '\n';
+  //std::cout << "Consumer2: setting head to sinkService: " << sinkService << '\n';
 
   if (m_orchestrate == 0) {
     dagObject["head"] = sinkService;
@@ -267,7 +267,7 @@ CustomAppConsumer::SendInterest()
       {
         //std::cout << "Checking y.key: " << (std::string)y.key() << '\n';
         //if (y.key() == m_service.ndn::Name::toUri())
-        if (y.key() == "/consumer")
+        if (y.key() == "/consumer2")
         {
           dagObject["dag"].erase(x.key());
           consumerFound = true;
@@ -293,7 +293,9 @@ CustomAppConsumer::SendInterest()
   }
 
 
-  //std::cout << "Consumer: DAG as trimmed for first interest: " << std::setw(2) << dagObject << '\n';
+  //std::cout << "Consumer2: DAG as trimmed for first interest: " << std::setw(2) << dagObject << '\n';
+
+
 
   std::string dagString = dagObject.dump();
   // in order to convert from std::string to a char[] datatype we do the following (https://stackoverflow.com/questions/7352099/stdstring-to-char):
@@ -339,21 +341,21 @@ CustomAppConsumer::SendInterest()
   /*
   // These interests are NOT signed. The SHA256 digest added by the application parameters is separate from a signature!
   auto sigPresent = interest->isSigned();
-  NS_LOG_DEBUG("Consumer: Interest is signed: " << sigPresent);
+  NS_LOG_DEBUG("Consumer2: Interest is signed: " << sigPresent);
   auto dagSignatureInfo = interest->getSignatureInfo();
-  //NS_LOG_DEBUG("Consumer: Interest signature info after adding appParams: " << dagSignatureInfo);
+  //NS_LOG_DEBUG("Consumer2: Interest signature info after adding appParams: " << dagSignatureInfo);
   if (dagSignatureInfo) {
     auto dagSignatureType2 = dagSignatureInfo->getSignatureType();
-    NS_LOG_DEBUG("Consumer: Interest signature type after adding appParams: " << dagSignatureType2);
+    NS_LOG_DEBUG("Consumer2: Interest signature type after adding appParams: " << dagSignatureType2);
   }
   auto dagSignatureValue = interest->getSignatureValue();
-  NS_LOG_DEBUG("Consumer: Interest signature value after adding appParams: " << dagSignatureValue);
+  NS_LOG_DEBUG("Consumer2: Interest signature value after adding appParams: " << dagSignatureValue);
   */
 
 
-  //NS_LOG_DEBUG("Consumer: Interest parameters being sent: " << dagStringParameter);
+  //NS_LOG_DEBUG("Consumer2: Interest parameters being sent: " << dagStringParameter);
   //auto dagParameterFromInterest = interest->getApplicationParameters();
-  //NS_LOG_DEBUG("Consumer: Interest parameters being sent: " << dagParameterFromInterest);
+  //NS_LOG_DEBUG("Consumer2: Interest parameters being sent: " << dagParameterFromInterest);
 
 
   NS_LOG_DEBUG("Sending Interest packet for " << *interest);
@@ -367,7 +369,7 @@ CustomAppConsumer::SendInterest()
 
 // Callback that will be called when Interest arrives
 void
-CustomAppConsumer::OnInterest(std::shared_ptr<const ndn::Interest> interest)
+CustomAppConsumer2::OnInterest(std::shared_ptr<const ndn::Interest> interest)
 {
   ndn::App::OnInterest(interest);
 
@@ -390,14 +392,14 @@ CustomAppConsumer::OnInterest(std::shared_ptr<const ndn::Interest> interest)
 
 // Callback that will be called when Data arrives
 void
-CustomAppConsumer::OnData(std::shared_ptr<const ndn::Data> data)
+CustomAppConsumer2::OnData(std::shared_ptr<const ndn::Data> data)
 {
   NS_LOG_DEBUG("Receiving Data packet for " << data->getName());
 
-  std::cout << "\n\n      CONSUMER: DATA received for name " << data->getName() << std::endl << "\n\n";
+  std::cout << "\n\n      CONSUMER2: DATA received for name " << data->getName() << std::endl << "\n\n";
 
   //ndn::Block myRxedBlock = data->getContent();
-  //std::cout << "\nCONSUMER: result = " << myRxedBlock << std::endl << "\n\n";
+  //std::cout << "\nCONSUMER2: result = " << myRxedBlock << std::endl << "\n\n";
 
 /*
   // this is a HACK. I need a better way to get to the first byte of the content. Right now, I'm just incrementing the pointer past the TLV type, and size.
@@ -421,15 +423,13 @@ CustomAppConsumer::OnData(std::shared_ptr<const ndn::Data> data)
   int64_t finalResult = 0;
   finalResult = dataPacketContents["serviceOutput"];
 
-  //std::cout << "\n  The final answer is: " <<  (int)(*pContent) << std::endl << "\n\n";
-  std::cout << "\n  The final answer is: " <<  finalResult << std::endl << "\n\n";
+  //std::cout << "\n  Consumer 2 result: " <<  (int)(*pContent) << std::endl << "\n\n";
+  std::cout << "\n  Consumer 2 result: " <<  finalResult << std::endl << "\n\n";
 
   m_endTime = Simulator::Now();
   Time serviceLatency = m_endTime - m_startTime;
-  std::cout << "\n  Service Latency: " <<  serviceLatency.GetMilliSeconds() << " milliseconds." << std::endl;
-  std::cout << "\n  Service Latency: " <<  serviceLatency.GetMicroSeconds() << " microseconds." << std::endl;
-
-  Simulator::Stop(Simulator::Now()); // end the simulation as soon as we receive this data packet, no need to keep going.
+  std::cout << "\n  Service Latency consumer2: " <<  serviceLatency.GetMilliSeconds() << " milliseconds." << std::endl;
+  std::cout << "\n  Service Latency consumer2: " <<  serviceLatency.GetMicroSeconds() << " microseconds." << std::endl;
 
 }
 
